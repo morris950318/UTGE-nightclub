@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOCTURNE 暮響 | 複合式餐酒館 Gastropub & Mixology</title>
+    
+    <!-- SEO & Meta -->
+    <meta name="description" content="NOCTURNE 暮響 — 匠心獨具的跨界美饌與微醺煉金術，為您呈現極致沉浸式的夜幕盛宴。">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@300;400;600&family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#C79A5E', // Elegant Copper/Gold
+                            dark: '#9A7340',
+                            light: '#E2C391'
+                        },
+                        dark: {
+                            900: '#050505',
+                            800: '#0F0F0F',
+                            700: '#1A1A1A'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif:['Cinzel', 'Noto Serif TC', 'serif'],
+                    },
+                    letterSpacing: {
+                        widest: '.25em',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Global Noise Texture */
+        .noise-bg::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.035;
+            background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Custom Cursor */
+        body {
+            cursor: none;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: white;
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        #cursor-ring {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: border-color 0.3s, width 0.3s, height 0.3s;
+        }
+
+        /* Hover States for Cursor */
+        body.hovering #cursor-dot { width: 0; height: 0; }
+        body.hovering #cursor-ring {
+            width: 60px; height: 60px;
+            border-color: #C79A5E;
+            background-color: rgba(199, 154, 94, 0.1);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Typography Animation Utilities */
+        .word-wrap {
+            display: inline-block;
+            overflow: hidden;
+        }
+        .word-inner {
+            display: inline-block;
+            transform: translateY(110%);
+            will-change: transform;
+        }
+
+        /* WebGL Canvas */
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none; /* Let clicks pass through */
+        }
+    </style>
+</head>
+<body class="antialiased noise-bg">
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Background Vertical Reference Lines -->
+    <div class="fixed inset-0 pointer-events-none z-[-1] flex justify-evenly mix-blend-screen opacity-20">
+        <div class="w-[1px] h-full bg-gradient-to-b from-transparent via-white to-transparent"></div>
+        <div class="w-[1px] h-full bg-gradient-to-b from-transparent via-white to-transparent hidden md:block"></div>
+        <div class="w-[1px] h-full bg-gradient-to-b from-transparent via-white to-transparent hidden md:block"></div>
+        <div class="w-[1px] h-full bg-gradient-to-b from-transparent via-white to-transparent"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-500 py-6 px-8 flex justify-between items-center" id="navbar">
+        <div class="text-2xl font-serif font-bold tracking-widest text-white hover-trigger">
+            NOCTURNE<span class="text-brand">.</span>
+        </div>
+        <div class="hidden md:flex gap-12 text-sm tracking-widest font-sans font-light text-gray-300">
+            <a href="#concept" class="hover:text-brand transition-colors hover-trigger relative group">
+                CONCEPT
+                <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#menu" class="hover:text-brand transition-colors hover-trigger relative group">
+                MENU
+                <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a href="#experience" class="hover:text-brand transition-colors hover-trigger relative group">
+                EXPERIENCE
+                <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand transition-all duration-300 group-hover:w-full"></span>
+            </a>
+        </div>
+        <div>
+            <a href="#reserve" class="hover-trigger glass-panel px-6 py-3 rounded-full text-xs tracking-widest font-semibold hover:bg-brand hover:text-dark-900 transition-all duration-300 flex items-center gap-2">
+                RESERVE YOUR NIGHT <iconify-icon icon="solar:arrow-right-linear" class="text-lg"></iconify-icon>
+            </a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION (WebGL Liquid Wipe) -->
+    <section class="relative w-full h-screen flex items-center justify-center overflow-hidden" id="hero" data-cursor="dark">
+        <!-- WebGL Canvas injected here via Three.js -->
+        <canvas id="webgl-canvas"></canvas>
+
+        <!-- Dark Overlay for Readability -->
+        <div class="absolute inset-0 bg-gradient-to-b from-dark-900/40 via-transparent to-dark-900 z-[1]"></div>
+
+        <div class="relative z-10 text-center px-4 mt-20">
+            <div class="overflow-hidden mb-4">
+                <p class="text-brand font-sans tracking-[0.4em] text-xs md:text-sm uppercase reveal-text">
+                    Gastropub & Mixology Lounge
+                </p>
+            </div>
+            <h1 class="text-6xl md:text-[9vw] leading-none font-serif font-bold text-white tracking-wider mix-blend-overlay uppercase">
+                <span class="block overflow-hidden"><span class="block transform translate-y-full will-change-transform hero-title-word">Taste</span></span>
+                <span class="block overflow-hidden"><span class="block transform translate-y-full will-change-transform hero-title-word text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-500">The Night</span></span>
+            </h1>
+            
+            <div class="mt-12 overflow-hidden flex justify-center">
+                <div class="w-[1px] h-24 bg-gradient-to-b from-brand to-transparent scroll-indicator"></div>
+            </div>
+        </div>
+        
+        <!-- Decoration Numbers -->
+        <div class="absolute bottom-12 left-12 z-10 font-sans text-xs tracking-widest text-gray-500 hidden md:block">
+            LAT. 25.0330° N <br>
+            LONG. 121.5654° E
+        </div>
+        <div class="absolute bottom-12 right-12 z-10 font-sans text-xs tracking-widest text-gray-500 hidden md:block">
+            EST. 2026
+        </div>
+    </section>
+
+    <!-- CONCEPT SECTION (Scroll Reveal) -->
+    <section id="concept" class="py-32 px-6 md:px-20 bg-dark-900 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
+            <div class="md:col-span-5 relative">
+                <div class="aspect-[3/4] overflow-hidden rounded-2xl">
+                    <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1000&q=80" alt="Mixology Art" class="w-full h-full object-cover parallax-img hover-trigger scale-105">
+                </div>
+                <!-- Glass Card Overlay -->
+                <div class="absolute -bottom-10 -right-10 md:-right-20 glass-panel p-8 rounded-2xl w-72 parallax-element hidden md:block">
+                    <iconify-icon icon="solar:star-fall-minimalistic-bold-duotone" class="text-brand text-4xl mb-4"></iconify-icon>
+                    <h3 class="font-serif text-xl mb-2 text-white">Liquid Alchemy</h3>
+                    <p class="text-sm text-gray-400 font-light">微醺煉金術的極致調飲，每一杯皆是專屬夜幕的藝術品。</p>
+                </div>
+            </div>
+            
+            <div class="md:col-span-6 md:col-start-7">
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl mb-8 leading-tight text-white split-text">
+                    Where Culinary <br> Art Meets <br> <span class="text-brand italic">Symphony</span>.
+                </h2>
+                <div class="space-y-6 text-gray-400 font-light font-sans leading-relaxed text-sm md:text-base">
+                    <p class="fade-up">
+                        NOCTURNE 暮響，不僅是一間餐酒館，更是一場顛覆感官的深夜盛宴。我們將頂級主廚的「匠心跨界美饌」與調酒大師的「微醺煉金術」完美融合。
+                    </p>
+                    <p class="fade-up">
+                        在光影交錯與電子脈衝的共振中，沉浸於前所未有的空間美學。打破高級餐廳與狂歡派對的界線，重新定義城市的夜生活輪廓。
+                    </p>
+                </div>
+                
+                <div class="mt-12 flex gap-8 fade-up border-t border-white/10 pt-8">
+                    <div>
+                        <div class="text-3xl font-serif text-white mb-1">01</div>
+                        <div class="text-xs tracking-widest text-brand uppercase">Gastronomy</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-serif text-white mb-1">02</div>
+                        <div class="text-xs tracking-widest text-brand uppercase">Mixology</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-serif text-white mb-1">03</div>
+                        <div class="text-xs tracking-widest text-brand uppercase">Ambience</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4-COLUMN CLIP DROPDOWN (WebGL Visualist Spec) -->
+    <!-- We use GSAP and background-position calculation for perfect responsive behavior -->
+    <section class="w-full h-screen relative bg-dark-900 overflow-hidden flex flex-col md:flex-row" id="four-columns">
+        <!-- Floating Text over columns -->
+        <div class="absolute inset-0 z-20 pointer-events-none flex flex-col justify-center items-center mix-blend-difference">
+            <h2 class="text-6xl md:text-[8vw] font-serif font-bold text-white opacity-90 uppercase tracking-widest">
+                Visual
+            </h2>
+            <h2 class="text-6xl md:text-[8vw] font-serif font-bold text-transparent opacity-90 uppercase tracking-widest" style="-webkit-text-stroke: 1px white;">
+                Tasting
+            </h2>
+        </div>
+
+        <!-- The 4 Columns -->
+        <!-- Image: High-end dining atmosphere -->
+        <!-- Responsive: Columns stack on mobile vertically with horizontal slices, but we keep it vertical for the spec -->
+        <div class="flex-1 h-full col-slice border-r border-white/5 relative" 
+             style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=2500&q=80'); 
+                    background-size: 100vw 100vh; background-position: 0% center; background-attachment: fixed;">
+            <div class="absolute bottom-8 left-8 z-10 glass-panel px-4 py-2 rounded-full text-xs tracking-widest">01. CRAFT</div>
+        </div>
+        
+        <div class="flex-1 h-full col-slice border-r border-white/5 relative" 
+             style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=2500&q=80'); 
+                    background-size: 100vw 100vh; background-position: 33.333% center; background-attachment: fixed;">
+            <div class="absolute bottom-8 left-8 z-10 glass-panel px-4 py-2 rounded-full text-xs tracking-widest">02. FLAVOR</div>
+        </div>
+        
+        <div class="flex-1 h-full col-slice border-r border-white/5 relative" 
+             style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=2500&q=80'); 
+                    background-size: 100vw 100vh; background-position: 66.666% center; background-attachment: fixed;">
+            <div class="absolute bottom-8 left-8 z-10 glass-panel px-4 py-2 rounded-full text-xs tracking-widest">03. AROMA</div>
+        </div>
+        
+        <div class="flex-1 h-full col-slice relative" 
+             style="background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=2500&q=80'); 
+                    background-size: 100vw 100vh; background-position: 100% center; background-attachment: fixed;">
+            <div class="absolute bottom-8 left-8 z-10 glass-panel px-4 py-2 rounded-full text-xs tracking-widest">04. ESSENCE</div>
+        </div>
+    </section>
+
+    <!-- HIGHLIGHT MENU SECTION -->
+    <section id="menu" class="py-32 bg-dark-900 relative">
+        <div class="max-w-7xl mx-auto px-6 md:px-20">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16">
+                <div>
+                    <h2 class="font-serif text-4xl md:text-5xl text-white mb-4">Curated Signatures</h2>
+                    <p class="text-gray-400 font-light tracking-wide text-sm">探索暮響的靈魂菜單與指標酒款</p>
+                </div>
+                <a href="#" class="mt-6 md:mt-0 text-brand text-sm tracking-widest hover-trigger border-b border-brand pb-1 flex items-center gap-2">
+                    FULL MENU <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Menu Item 1 -->
+                <div class="group cursor-pointer hover-trigger">
+                    <div class="overflow-hidden rounded-2xl aspect-[4/3] relative">
+                        <img src="https://images.unsplash.com/photo-1544025162-8366d51d1c47?auto=format&fit=crop&w=1200&q=80" alt="Gastronomy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="glass-panel px-6 py-2 rounded-full text-white text-sm tracking-widest">DISCOVER</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-start">
+                        <div>
+                            <div class="text-xs text-brand tracking-widest mb-2">CULINARY ARTISTRY</div>
+                            <h3 class="text-2xl font-serif text-white">Truffle & Wagyu Tartare</h3>
+                            <p class="text-gray-500 text-sm mt-2 font-light">頂級和牛生韃靼佐黑松露與魚子醬，極致鮮味的碰撞。</p>
+                        </div>
+                        <div class="text-white font-serif text-xl border-t border-white/20 pt-1">
+                            $42
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Item 2 -->
+                <div class="group cursor-pointer hover-trigger mt-0 md:mt-24">
+                    <div class="overflow-hidden rounded-2xl aspect-[4/3] relative">
+                        <img src="https://images.unsplash.com/photo-1536934331-5360f9a1ed90?auto=format&fit=crop&w=1200&q=80" alt="Mixology" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                            <span class="glass-panel px-6 py-2 rounded-full text-white text-sm tracking-widest">DISCOVER</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-start">
+                        <div>
+                            <div class="text-xs text-brand tracking-widest mb-2">LIQUID ALCHEMY</div>
+                            <h3 class="text-2xl font-serif text-white">Midnight Smoked Negroni</h3>
+                            <p class="text-gray-500 text-sm mt-2 font-light">橡木桶陳釀琴酒，佐以特製苦艾酒與迷迭香煙燻工藝。</p>
+                        </div>
+                        <div class="text-white font-serif text-xl border-t border-white/20 pt-1">
+                            $28
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PARTNERS LOGO MARQUEE / SIMPLE ICONS -->
+    <section class="py-20 bg-dark-900 border-t border-b border-white/5 relative overflow-hidden flex items-center justify-center">
+        <div class="absolute left-0 w-32 h-full bg-gradient-to-r from-dark-900 to-transparent z-10"></div>
+        <div class="absolute right-0 w-32 h-full bg-gradient-to-l from-dark-900 to-transparent z-10"></div>
+        
+        <div class="flex gap-16 md:gap-32 items-center opacity-40 grayscale hover:grayscale-0 transition-all duration-500 text-white text-5xl md:text-6xl">
+            <!-- Global Brand Partners via Iconify Simple Icons -->
+            <iconify-icon icon="simple-icons:moetandchandon" class="hover:text-[#C79A5E] hover-trigger transition-colors"></iconify-icon>
+            <iconify-icon icon="simple-icons:diageo" class="hover:text-[#C79A5E] hover-trigger transition-colors"></iconify-icon>
+            <iconify-icon icon="simple-icons:spotify" class="hover:text-[#1DB954] hover-trigger transition-colors"></iconify-icon>
+            <iconify-icon icon="simple-icons:michelin" class="hover:text-white hover-trigger transition-colors"></iconify-icon>
+            <iconify-icon icon="simple-icons:opentable" class="hover:text-[#DA3743] hover-trigger transition-colors"></iconify-icon>
+        </div>
+    </section>
+
+    <!-- FOOTER CTA -->
+    <footer id="reserve" class="relative bg-dark-900 py-32 overflow-hidden flex flex-col items-center justify-center text-center px-6">
+        <!-- Glow effect -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-brand/10 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <h2 class="text-5xl md:text-8xl font-serif font-bold text-white mb-8 tracking-tighter">
+            EMBRACE THE <br> <span class="text-transparent bg-clip-text bg-gradient-to-b from-brand to-brand-dark italic">NOCTURNE</span>
+        </h2>
+        <p class="text-gray-400 font-light mb-12 max-w-lg mx-auto">
+            沉浸式感官的夜幕盛宴即將展開，保留您的專屬席位。
+        </p>
+        
+        <button class="hover-trigger relative overflow-hidden group bg-white text-dark-900 px-12 py-5 rounded-full font-bold tracking-widest text-sm">
+            <span class="relative z-10 group-hover:text-white transition-colors duration-300">BOOK A TABLE</span>
+            <div class="absolute inset-0 bg-brand scale-x-0 origin-left group-hover:scale-x-100 transition-transform duration-500 ease-out z-0"></div>
+        </button>
+        
+        <div class="mt-32 w-full max-w-6xl border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-sans text-gray-500 tracking-widest">
+            <div>&copy; 2026 NOCTURNE BISTRO & LOUNGE. ALL RIGHTS RESERVED.</div>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-white transition-colors hover-trigger">INSTAGRAM</a>
+                <a href="#" class="hover:text-white transition-colors hover-trigger">FACEBOOK</a>
+                <a href="#" class="hover:text-white transition-colors hover-trigger">CONTACT</a>
+            </div>
+            <div>TAIPEI CITY, TAIWAN</div>
+        </div>
+    </footer>
+
+    <!-- GSAP & Three.js Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- 1. Custom Cursor & Hover Logic ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        
+        // Use GSAP ticker for smooth cursor interpolation
+        let cursorX = mouseX, cursorY = mouseY;
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Instantly move the dot
+            gsap.to(cursorDot, { x: mouseX, y: mouseY, duration: 0 });
+        });
+
+        gsap.ticker.add(() => {
+            // Smoothly ease the ring
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            gsap.set(cursorRing, { x: cursorX, y: cursorY });
+        });
+
+        // Hover effects
+        document.querySelectorAll('.hover-trigger').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+        });
+
+
+        // --- 2. GSAP Scroll Animations ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Word Splitter Utility for text reveal
+        function applySplitText() {
+            const splitElements = document.querySelectorAll('.split-text');
+            splitElements.forEach(el => {
+                const html = el.innerHTML;
+                // Simple split by words, preserving <br> and nested tags loosely
+                // For a robust layout, we use a regex or wrap directly
+                // Here we simply animate the container opacity/y if complex, or split if plain text.
+                // Since our text has HTML (<br>, <span>), we'll do a simple line/word wrap manually in HTML or just animate the whole block to save dom manipulation bugs.
+                // Let's implement a safe fade-up for complex HTML elements.
+            });
+        }
+
+        // Hero Text Reveal
+        const heroTl = gsap.timeline();
+        heroTl.to('.hero-title-word', {
+            y: '0%',
+            duration: 1.2,
+            stagger: 0.15,
+            ease: 'power4.out',
+            delay: 0.5
+        }).fromTo('.reveal-text', 
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 1, ease: 'power3.out' },
+            "-=0.8"
+        ).fromTo('.scroll-indicator',
+            { scaleY: 0, transformOrigin: 'top' },
+            { scaleY: 1, duration: 1, ease: 'power3.out' },
+            "-=0.5"
+        );
+
+        // General Fade Ups
+        gsap.utils.toArray('.fade-up').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 85%",
+                },
+                y: 40,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Parallax Elements
+        gsap.to('.parallax-img', {
+            yPercent: 15,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#concept",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        gsap.to('.parallax-element', {
+            y: -50,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#concept",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // 4-Column Clip Dropdown (WebGL Visualist spec requirement)
+        const colSlices = gsap.utils.toArray('.col-slice');
+        
+        // Initial state: hide them by clipping from top
+        gsap.set(colSlices, { clipPath: "inset(0 0 100% 0)" });
+
+        gsap.to(colSlices, {
+            clipPath: "inset(0 0 0% 0)",
+            duration: 1.5,
+            stagger: 0.15,
+            ease: "power4.inOut",
+            scrollTrigger: {
+                trigger: "#four-columns",
+                start: "top 60%", // Start when section is 40% into view
+            }
+        });
+
+        // Navbar blur effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('glass-panel');
+                nav.classList.remove('py-6');
+                nav.classList.add('py-4');
+            } else {
+                nav.classList.remove('glass-panel');
+                nav.classList.add('py-6');
+                nav.classList.remove('py-4');
+            }
+        });
+
+
+        // --- 3. Three.js Liquid Wipe & Fluid Background ---
+        const initWebGL = () => {
+            const canvas = document.getElementById('webgl-canvas');
+            const scene = new THREE.Scene();
+            
+            // Camera setup
+            const camera = new THREE.OrthographicCamera(
+                window.innerWidth / -2, window.innerWidth / 2,
+                window.innerHeight / 2, window.innerHeight / -2,
+                1, 1000
+            );
+            camera.position.z = 1;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Geometry covering the whole screen
+            const geometry = new THREE.PlaneGeometry(window.innerWidth, window.innerHeight);
+
+            // Shaders
+            const vertexShader = `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `;
+
+            const fragmentShader = `
+                varying vec2 vUv;
+                uniform sampler2D u_texture;
+                uniform float u_time;
+                uniform vec2 u_mouse;
+                uniform vec2 u_resolution;
+                uniform float u_aspect;
+
+                void main() {
+                    vec2 uv = vUv;
+                    
+                    // Aspect ratio correction for mouse distance
+                    vec2 p = uv * vec2(u_aspect, 1.0);
+                    vec2 m = u_mouse * vec2(u_aspect, 1.0);
+                    
+                    float dist = distance(p, m);
+                    
+                    // Liquid ripple effect near mouse
+                    float effect = smoothstep(0.5, 0.0, dist);
+                    vec2 distortion = vec2(
+                        sin(uv.y * 20.0 + u_time * 2.0) * 0.03,
+                        cos(uv.x * 20.0 + u_time * 2.0) * 0.03
+                    ) * effect;
+                    
+                    // Constant subtle background breathing
+                    vec2 breathing = vec2(
+                        sin(uv.y * 5.0 + u_time * 0.5) * 0.005,
+                        cos(uv.x * 5.0 + u_time * 0.5) * 0.005
+                    );
+
+                    vec4 color = texture2D(u_texture, uv + distortion + breathing);
+                    
+                    // Darken slightly based on distance to add depth
+                    color.rgb *= 1.0 - (dist * 0.1);
+
+                    gl_FragColor = color;
+                }
+            `;
+
+            // Texture Loading (Unsplash high quality dark bar vibe)
+            const textureLoader = new THREE.TextureLoader();
+            textureLoader.setCrossOrigin("anonymous");
+            
+            // Use a highly cinematic mixology image
+            const bgUrl = 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1920&q=80';
+            
+            textureLoader.load(bgUrl, (texture) => {
+                // Adjust texture to "cover" the plane
+                texture.minFilter = THREE.LinearFilter;
+                
+                const material = new THREE.ShaderMaterial({
+                    vertexShader: vertexShader,
+                    fragmentShader: fragmentShader,
+                    uniforms: {
+                        u_texture: { value: texture },
+                        u_time: { value: 0.0 },
+                        u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
+                        u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+                        u_aspect: { value: window.innerWidth / window.innerHeight }
+                    }
+                });
+
+                const mesh = new THREE.Mesh(geometry, material);
+                scene.add(mesh);
+
+                // Mouse interaction for WebGL
+                let targetMouse = new THREE.Vector2(0.5, 0.5);
+                window.addEventListener('mousemove', (e) => {
+                    targetMouse.x = e.clientX / window.innerWidth;
+                    targetMouse.y = 1.0 - (e.clientY / window.innerHeight); // WebGL y is inverted
+                });
+
+                // Animation Loop
+                const clock = new THREE.Clock();
+                const renderLoop = () => {
+                    const elapsedTime = clock.getElapsedTime();
+                    
+                    // Smoothly interpolate mouse uniform
+                    material.uniforms.u_mouse.value.x += (targetMouse.x - material.uniforms.u_mouse.value.x) * 0.05;
+                    material.uniforms.u_mouse.value.y += (targetMouse.y - material.uniforms.u_mouse.value.y) * 0.05;
+                    material.uniforms.u_time.value = elapsedTime;
+
+                    renderer.render(scene, camera);
+                    requestAnimationFrame(renderLoop);
+                };
+                renderLoop();
+
+                // Handle Resize
+                window.addEventListener('resize', () => {
+                    const w = window.innerWidth;
+                    const h = window.innerHeight;
+                    
+                    renderer.setSize(w, h);
+                    
+                    // Update Orthographic Camera
+                    camera.left = w / -2;
+                    camera.right = w / 2;
+                    camera.top = h / 2;
+                    camera.bottom = h / -2;
+                    camera.updateProjectionMatrix();
+
+                    // Update plane geometry size to fill screen
+                    mesh.geometry.dispose();
+                    mesh.geometry = new THREE.PlaneGeometry(w, h);
+
+                    // Update uniforms
+                    material.uniforms.u_resolution.value.set(w, h);
+                    material.uniforms.u_aspect.value = w / h;
+                });
+            });
+        };
+
+        // Initialize WebGL on load
+        window.addEventListener('load', initWebGL);
+
+    </script>
+</body>
+</html>
